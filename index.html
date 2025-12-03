@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Science Jobs Paradox | R&D World</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --ink: #1a1a1a;
+            --ink-light: #4a4a4a;
+            --ink-faint: #8a8a8a;
+            --paper: #fafaf8;
+            --paper-dark: #f0f0ec;
+            --accent: #c41d3a;
+            --accent-light: #e85a6f;
+            --tech-blue: #2563eb;
+            --science-green: #059669;
+        }
+
+        body {
+            font-family: 'Source Serif 4', Georgia, serif;
+            background: var(--paper);
+            color: var(--ink);
+            line-height: 1.6;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 3px double var(--ink);
+        }
+
+        .kicker {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+        }
+
+        .dek {
+            font-size: 1.25rem;
+            color: var(--ink-light);
+            max-width: 600px;
+        }
+
+        .chart-section {
+            margin: 3rem 0;
+        }
+
+        .chart-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-header h2 {
+            font-size: 1.35rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .chart-header p {
+            font-size: 0.95rem;
+            color: var(--ink-light);
+        }
+
+        .chart-wrapper {
+            background: white;
+            border: 1px solid var(--paper-dark);
+            border-radius: 4px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+        }
+
+        .legend-custom {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--paper-dark);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .legend-dot.growth {
+            background: var(--accent);
+        }
+
+        .legend-dot.openings {
+            background: var(--tech-blue);
+        }
+
+        .callout-box {
+            background: var(--ink);
+            color: var(--paper);
+            padding: 2rem;
+            margin: 3rem 0;
+            position: relative;
+        }
+
+        .callout-box::before {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--accent);
+        }
+
+        .callout-stat {
+            font-size: 3.5rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+            color: var(--accent-light);
+        }
+
+        .callout-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            opacity: 0.8;
+        }
+
+        .insight-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .insight-card {
+            background: white;
+            border-left: 3px solid var(--accent);
+            padding: 1.25rem;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+
+        .insight-card h3 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--ink);
+        }
+
+        .insight-card p {
+            font-size: 0.85rem;
+            color: var(--ink-light);
+            line-height: 1.5;
+        }
+
+        .source {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--ink-faint);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 0.5rem;
+        }
+
+        footer {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--paper-dark);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--ink-faint);
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 1rem;
+            }
+
+            .chart-container {
+                height: 350px;
+            }
+
+            .callout-stat {
+                font-size: 2.5rem;
+            }
+
+            .legend-custom {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="kicker">Labor Market Data</div>
+            <h1>The Science Jobs Paradox</h1>
+            <p class="dek">Data science dominates the hype cycle, but technician roles still drive the bulk of lab hiring. Growth rate tells one story; annual openings tell another.</p>
+        </header>
+
+        <div class="chart-section">
+            <div class="chart-header">
+                <h2>Projected Growth Rate vs. Annual Openings</h2>
+                <p>Ten-year outlook (2024–2034) for science and data occupations</p>
+            </div>
+            <div class="chart-wrapper">
+                <div class="chart-container">
+                    <canvas id="mainChart"></canvas>
+                </div>
+                <div class="legend-custom">
+                    <div class="legend-item">
+                        <div class="legend-dot growth"></div>
+                        <span>Growth rate (%)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot openings"></div>
+                        <span>Annual openings (hundreds)</span>
+                    </div>
+                </div>
+            </div>
+            <div class="source">Data: Bureau of Labor Statistics, Occupational Outlook Handbook</div>
+        </div>
+
+        <div class="callout-box">
+            <div class="callout-stat">22,600</div>
+            <div class="callout-label">Annual openings for clinical lab techs — nearly matching data science — on just 2% growth</div>
+        </div>
+
+        <div class="insight-grid">
+            <div class="insight-card">
+                <h3>The Flashy Number</h3>
+                <p>Data scientists see 34% projected growth — eight times the national average. But that's a rate, not a count.</p>
+            </div>
+            <div class="insight-card">
+                <h3>The Quiet Pipeline</h3>
+                <p>Clinical lab technicians and biological technicians together account for 31,700 openings per year — more than data science.</p>
+            </div>
+            <div class="insight-card">
+                <h3>The Pay Gap</h3>
+                <p>Data scientists earn $112,590 median. Biological technicians earn roughly $49,000. Same volume, different economics.</p>
+            </div>
+        </div>
+
+        <div class="chart-section">
+            <div class="chart-header">
+                <h2>Median Pay by Role</h2>
+                <p>May 2024 figures — the compensation landscape behind the openings</p>
+            </div>
+            <div class="chart-wrapper">
+                <div class="chart-container">
+                    <canvas id="payChart"></canvas>
+                </div>
+            </div>
+            <div class="source">Data: Bureau of Labor Statistics</div>
+        </div>
+
+        <footer>
+            <p>Data: U.S. Bureau of Labor Statistics, Occupational Outlook Handbook (2024–2034 projections)</p>
+            <p style="margin-top: 0.5rem;">Visualization: R&D World</p>
+        </footer>
+    </div>
+
+    <script>
+        const roles = [
+            'Data Scientists',
+            'Medical Scientists',
+            'Biochemists/Biophysicists',
+            'Biological Technicians',
+            'Clinical Lab Techs'
+        ];
+
+        const growthRates = [34, 9, 6, 3, 2];
+        const annualOpenings = [234, 96, 29, 91, 226]; // in hundreds for scale
+        const medianPay = [112590, 100000, 107000, 49000, 60000];
+
+        // Color palette
+        const accentRed = '#c41d3a';
+        const techBlue = '#2563eb';
+        const inkLight = '#4a4a4a';
+
+        // Main comparison chart
+        const ctx1 = document.getElementById('mainChart').getContext('2d');
+        new Chart(ctx1, {
+            type: 'bar',
+            data: {
+                labels: roles,
+                datasets: [
+                    {
+                        label: 'Growth Rate (%)',
+                        data: growthRates,
+                        backgroundColor: accentRed,
+                        borderColor: accentRed,
+                        borderWidth: 0,
+                        borderRadius: 2,
+                        barPercentage: 0.4,
+                        categoryPercentage: 0.8,
+                        yAxisID: 'y'
+                    },
+                    {
+                        label: 'Annual Openings (hundreds)',
+                        data: annualOpenings,
+                        backgroundColor: techBlue,
+                        borderColor: techBlue,
+                        borderWidth: 0,
+                        borderRadius: 2,
+                        barPercentage: 0.4,
+                        categoryPercentage: 0.8,
+                        yAxisID: 'y'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: '#1a1a1a',
+                        titleFont: {
+                            family: "'Source Serif 4', Georgia, serif",
+                            size: 14,
+                            weight: '600'
+                        },
+                        bodyFont: {
+                            family: "'JetBrains Mono', monospace",
+                            size: 12
+                        },
+                        padding: 12,
+                        cornerRadius: 4,
+                        callbacks: {
+                            label: function(context) {
+                                if (context.datasetIndex === 0) {
+                                    return `Growth: ${context.raw}%`;
+                                } else {
+                                    return `Openings: ${(context.raw * 100).toLocaleString()}/year`;
+                                }
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: {
+                                family: "'Source Serif 4', Georgia, serif",
+                                size: 11
+                            },
+                            color: inkLight
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: '#f0f0ec',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            font: {
+                                family: "'JetBrains Mono', monospace",
+                                size: 10
+                            },
+                            color: '#8a8a8a'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Pay chart
+        const ctx2 = document.getElementById('payChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: roles,
+                datasets: [{
+                    label: 'Median Pay',
+                    data: medianPay,
+                    backgroundColor: roles.map((_, i) => {
+                        const opacity = 0.4 + (medianPay[i] / 112590) * 0.6;
+                        return `rgba(37, 99, 235, ${opacity})`;
+                    }),
+                    borderColor: techBlue,
+                    borderWidth: 0,
+                    borderRadius: 2,
+                    barPercentage: 0.6
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: '#1a1a1a',
+                        titleFont: {
+                            family: "'Source Serif 4', Georgia, serif",
+                            size: 14,
+                            weight: '600'
+                        },
+                        bodyFont: {
+                            family: "'JetBrains Mono', monospace",
+                            size: 12
+                        },
+                        padding: 12,
+                        cornerRadius: 4,
+                        callbacks: {
+                            label: function(context) {
+                                return `$${context.raw.toLocaleString()}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        grid: {
+                            color: '#f0f0ec',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            font: {
+                                family: "'JetBrains Mono', monospace",
+                                size: 10
+                            },
+                            color: '#8a8a8a',
+                            callback: function(value) {
+                                return '$' + (value / 1000) + 'k';
+                            }
+                        }
+                    },
+                    y: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: {
+                                family: "'Source Serif 4', Georgia, serif",
+                                size: 12
+                            },
+                            color: inkLight
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
